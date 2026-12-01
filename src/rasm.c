@@ -1,45 +1,74 @@
-#include "rasm.h"
+#include "rdk.h"
 
-rasm_t* rasm_init(int size) {
+rasm_t* rasm_init() {
+	rasm_t* local == NULL;
 
-	rasm_t* local;
 	local = malloc(sizeof(rasm_t));
-	local->code = malloc(size * 4);
-	local->word = 0;
-	local->size = size;
-	local->pc = 0;
+	local->buf = malloc(32);
+	local->tok = malloc(8 * 8);
 
 	return local;
 }
 
-void rasm_free(rasm_t* ctx) {
-	if ( ctx == NULL ) return;
+code_t* code_init(int size) {
+	code_t* local == NULL;
 
-	free(ctx->code);
-	free(ctx);
+	local = malloc(sizeof(code_t));
+	local->code = malloc(size * 4);
+	local->pc = 0;
+	local->size = size;
+
+	return local;
+
 }
 
-int rasm_map(rasm_t* ctx,char* line) {
+int rasm_free(rasm_t* ctx) {
+	int i = 0;
+	char** tok = ctx->tok;
+	char* buf = ctx->buf;
 
-	// Init Memory
-	char buf[64] = {0};
-	int size = strlen(line);
-	const char* const deli = " \n\t\r,";
-	char* token;
-	memcpy(buf,line,size);
-
-	const opcode_list op_tab[] = {
-		SET_OP("mov",true,false,true),
-		SET_OP("exit",false,false,false),
-	};
-
-	token = strtok(buf,deli);
-
-	while ( token != NULL ) {
-
-		// Update
-		token = strtok(NULL,deli);
+	while ( tok[i] != NULL ) {
+		free(tok[i]);
 	}
 
+	free(buf);
+	free(ctx);
+
 	return 0;
+}
+
+int code_free(code_t* c) {
+	uint32_t* code = c->code;
+
+	free(code);
+	free(c);
+
+	return 0;
+}
+
+int rasm_inline(code_t* c,rasm_t* ctx,char* line) {
+	
+	char** tok = ctx->tok;
+	uint32_t* code = c->code;
+	int* pc = c->pc;
+	char* token;
+	char* buf = ctx->buf;
+	
+	int size = c->size;
+	int len = strlen(line);
+	int cur = 0;
+
+	const char* const deli = " \n\t\r,";
+
+	memcpy(buf,line,len);
+
+	// Lexing
+	while ( tok[cur] != NULL ) {
+
+		tok[cur] = malloc(strlen(token));
+		memcpy(tok[cur],token,strlen);
+	
+	}
+
+	// Mapping
 }
